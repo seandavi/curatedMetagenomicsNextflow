@@ -80,7 +80,7 @@ conf/profiles/           ← composable profiles for compute and storage
   gcs.config             ← GCS storage (publish_base_dir, workDir, google.project) — legacy
   r2.config              ← Cloudflare R2 storage (publish_base_dir s3://cmgd-raw; keys from R2_* env) — production
   anvil.config           ← SLURM (Anvil HPC)
-  alpine.config          ← PBS Pro (CU Alpine HPC)
+  alpine.config          ← SLURM (CU Alpine HPC)
   unitn.config           ← PBS Pro (UniTN HPC3; head process off-cluster)
 conf/test/               ← overrides for offline/stub testing
 nf-test.config           ← nf-test defaults (uses local + stub)

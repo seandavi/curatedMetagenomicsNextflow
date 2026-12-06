@@ -513,7 +513,7 @@ The pipeline comes with several execution profiles:
 - `alpine`: CU Boulder Alpine (SLURM) — production
 - `anvil`: Purdue Anvil (SLURM, ACCESS allocation) — production
 - `google`: For execution on Google Cloud Batch
-- `unitn`: For execution on UNITN PBS Pro
+- `unitn`: University of Trento HPC3 (PBS Pro); Nextflow runs on a lab server outside the cluster, see the profile header
 
 Storage profiles (compose with a compute profile; they only change where outputs are published):
 - `r2`: Publish to Cloudflare R2 `s3://cmgd-raw` (production; needs Nextflow ≥ 25.04 and `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in the environment; see ADR-0015)

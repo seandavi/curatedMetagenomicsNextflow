@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version is the git tag, the `manifest.version` in `nextflow.config`, and the
 workflow revision the orchestrator dispatches — keep all three in lockstep.
 
+## [Unreleased]
+
+### Changed
+
+- **The `anvil` profile uses ACCESS project `bio260343`** for `store_dir` and
+  the singularity bind; `cis240955` expires 2026-12-31
+  (nextflow_telemetry#552). Released versions keep the old path. Runs
+  dispatched by nf-client are unaffected, because its submit template sets
+  both; a direct `-profile anvil` run of a release must override both.
+
 ## [2.4.4] - 2026-10-18
 
 ### Fixed

@@ -190,7 +190,7 @@ then run the block:
 
 ```sh
 STORE=/projects/seda0001_amc/cmgd/store          # Alpine
-STORE=/anvil/projects/x-cis240955/cmgd/store     # Anvil
+STORE=/anvil/projects/x-bio260343/cmgd/store     # Anvil
 
 cd "$STORE"
 mkdir -p metaphlan.new/mpa_vJan25_CHOCOPhlAnSGB_202503

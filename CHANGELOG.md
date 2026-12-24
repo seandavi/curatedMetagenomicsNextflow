@@ -17,6 +17,17 @@ workflow revision the orchestrator dispatches — keep all three in lockstep.
   dispatched by nf-client are unaffected, because its submit template sets
   both; a direct `-profile anvil` run of a release must override both.
 
+### Fixed
+
+- **HUMAnN 4 reactions and pathways use the full gene-to-reaction mapping
+  (#141).** The `humann4.0.0a1` and `humann4.0.0a2` bundles read HUMAnN's demo
+  file, which has genes for 1,868 of 8,725 reactions, because
+  `--utility-database` doesn't change the path HUMAnN built at import. `humann`
+  now runs from a task-local copy of the package whose `humann.cfg` names the
+  staged database, and fails before the search if the path is any other.
+  **Every reaction and pathway table from these bundles changes**; gene
+  families and `humann3.9` don't. The full mapping needs more time and memory.
+
 ## [2.4.4] - 2026-10-18
 
 ### Fixed

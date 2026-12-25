@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version is the git tag, the `manifest.version` in `nextflow.config`, and the
 workflow revision the orchestrator dispatches — keep all three in lockstep.
 
+## [2.4.5] - Unreleased
+
+### Changed
+
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
+  sample and nothing reads it; the decontaminated reads plus the recorded
+  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
+  uses it inside the run, so every other output is unchanged.
+
 ## [2.4.4] - 2026-10-18
 
 ### Fixed

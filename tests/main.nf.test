@@ -607,4 +607,26 @@ nextflow_pipeline {
             assert (workflow.stdout + workflow.stderr).join("\n").contains("humann_bundle 'humann3.9' has no BAQLaVa image")
         }
     }
+
+    // The reads can be regenerated from the KneadData reads and the recorded
+    // depth and seed, so only the task's own files are published (#147).
+    test("Rarefied reads feed the rarefied branch but are not published") {
+
+        when {
+            params {
+                sample_id = "TEST_SAMPLE"
+                run_ids = "SRR000001"
+                skip_humann = true
+                publish_dir = "$outputDir/pub"
+            }
+        }
+
+        then {
+            assert workflow.success
+            def root = "$outputDir/pub/TEST_SAMPLE/rarefied_data"
+            assert file("$root/rarefaction/.command.run").exists()
+            assert !file("$root/rarefaction/rarefied.fastq").exists()
+            assert file("$root/metaphlan_lists").isDirectory()
+        }
+    }
 }

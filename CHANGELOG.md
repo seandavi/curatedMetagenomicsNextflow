@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version is the git tag, the `manifest.version` in `nextflow.config`, and the
 workflow revision the orchestrator dispatches — keep all three in lockstep.
 
+Results are comparable within a 2.Y line. A change that substantively alters
+output values bumps Y; everything else (fixes that leave results alone, site
+profiles, resources, which files are published) bumps Z.
+
 ## [Unreleased]
+
+## [2.5.1] - 2026-12-25
+
+### Changed
+
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
+  sample and nothing reads it; the decontaminated reads plus the recorded
+  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
+  uses it inside the run, so every other output is unchanged.
 
 ## [2.5.0] - 2026-12-25
 
@@ -22,10 +35,6 @@ MetaPhlAn results are unchanged.
   (nextflow_telemetry#552). Released versions keep the old path. Runs
   dispatched by nf-client are unaffected, because its submit template sets
   both; a direct `-profile anvil` run of a release must override both.
-- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
-  sample and nothing reads it; the decontaminated reads plus the recorded
-  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
-  uses it inside the run, so every other output is unchanged.
 
 ### Fixed
 

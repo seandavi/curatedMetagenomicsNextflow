@@ -28,6 +28,13 @@
  * filenames so bundles with a different file set (e.g. HUMAnN 4's
  * `_2_genefamilies` / `_3_reactions` / `_4_pathabundance`) need no change.
  *
+ * HUMAnN 4 fixes the path of its gene-to-reaction file when it is imported, from
+ * `utility_mapping` in the humann.cfg inside its package; --utility-database
+ * changes the folder afterwards but not that path (#141). The image's config
+ * names the demo database, so for bundles with a utility database `humann` runs
+ * from a task-local copy of the package whose config names the staged one.
+ * --utility-database stays, for HUMAnN's own demo-database check.
+ *
  * Published under <sample>/humann/<bundle>/ with the profile that drove the
  * stratification under <sample>/humann/<bundle>/metaphlan/.
  */
@@ -156,7 +163,17 @@ process humann {
     script:
     def bundle = params.humann_bundles[params.humann_bundle]
     def utility_db = bundle.humann_utility_db_option ? "${bundle.humann_utility_db_option} ${utility_mapping_db}" : ''
+    def use_utility_db = bundle.humann_utility_db_option ? """
+    # Point HUMAnN's config at the staged utility database (see the header), and
+    # stop before the search if its gene-to-reaction file is any other.
+    mkdir humann_pkg
+    cp -r "\$(python -c 'import humann, os; print(os.path.dirname(humann.__file__))')" humann_pkg/humann
+    export PYTHONPATH="\$PWD/humann_pkg"
+    humann_config --update database_folders utility_mapping "\$PWD/${utility_mapping_db}"
+    python -c 'import os, sys; from humann import config; p = config.pathways_database_part1; print("gene-to-reaction file:", p); ok = os.path.dirname(p) == sys.argv[1] and os.path.isfile(p); sys.exit(None if ok else "not in the staged utility database, or missing (#141)")' "\$PWD/${utility_mapping_db}"
+    """ : ''
     """
+    ${use_utility_db}
     humann -i ${fastq} \\
         -o '.' \\
         --output-basename out \\
@@ -198,6 +215,7 @@ process humann {
     # baqlava task reads, and HUMAnN's log (#126).
     find out_humann_temp -type f ! -name out_bowtie2_unaligned.fa ! -name '*.log' -delete
     find out_humann_temp -mindepth 1 -type d -empty -delete
+    rm -rf humann_pkg
 
     cat <<-END_VERSIONS > versions.yml
     versions:

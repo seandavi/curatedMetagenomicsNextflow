@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# curl_resume <url> <file>: download, picking up where a dropped or stalled transfer stopped.
+#
+# There is no cap on the total time (the task's own limit applies): a fixed one cut off large runs on
+# slow links (#140). A transfer under 50 kB/s for two minutes counts as stalled. An HTTP error, such as
+# a missing file, gets three tries; anything else ten.
+for try in 1 2 3 4 5 6 7 8 9 10; do
+    curl -sSf --connect-timeout 30 --speed-limit 50000 --speed-time 120 -C - -o "$2" "$1" && exit 0
+    rc=$?
+    [ "$rc" -eq 22 ] && [ "$try" -ge 3 ] && break
+    sleep "$((try * ${CURL_RESUME_WAIT:-10}))"
+done
+exit "$rc"

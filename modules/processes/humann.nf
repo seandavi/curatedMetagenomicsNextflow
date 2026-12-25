@@ -35,6 +35,12 @@
  * from a task-local copy of the package whose config names the staged one.
  * --utility-database stays, for HUMAnN's own demo-database check.
  *
+ * HUMAnN identifies a read by its name, and both mates of a pair arrive here
+ * with the same one, so it would share one read's weight between them (#142).
+ * `humann` therefore numbers the reads first: a pair counts as two reads, as in
+ * HUMAnN's readme. This happens here so that MetaPhlAn's input doesn't change;
+ * BAQLaVa gets the numbered names, from HUMAnN's unaligned file.
+ *
  * Published under <sample>/humann/<bundle>/ with the profile that drove the
  * stratification under <sample>/humann/<bundle>/metaphlan/.
  */
@@ -174,7 +180,10 @@ process humann {
     """ : ''
     """
     ${use_utility_db}
-    humann -i ${fastq} \\
+    # Give every read its own name (see the header).
+    awk 'NR % 4 == 1 { if (!/^@/) { print "not a 4-line FASTQ at line " NR > "/dev/stderr"; exit 1 }; \$0 = \$1 ":" ++n } 1' ${fastq} > numbered.fastq
+
+    humann -i numbered.fastq \\
         -o '.' \\
         --output-basename out \\
         --verbose \\
@@ -191,8 +200,9 @@ process humann {
     unaligned=out_humann_temp/out_bowtie2_unaligned.fa
     if [ ! -e \$unaligned ]; then
         mkdir -p out_humann_temp
-        awk 'NR % 4 == 1 { print ">" substr(\$0, 2) "|0" } NR % 4 == 2' ${fastq} > \$unaligned
+        awk 'NR % 4 == 1 { print ">" substr(\$0, 2) "|0" } NR % 4 == 2' numbered.fastq > \$unaligned
     fi
+    rm numbered.fastq
 
     # Renormalize the gene-family and pathway-abundance tables whatever the
     # HUMAnN release named them (out_genefamilies, out_2_genefamilies, ...).

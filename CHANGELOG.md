@@ -9,6 +9,12 @@ workflow revision the orchestrator dispatches — keep all three in lockstep.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-25
+
+Don't mix HUMAnN or BAQLaVa results from this version with earlier ones. For
+single-end samples only the HUMAnN 4 reaction and pathway tables change.
+MetaPhlAn results are unchanged.
+
 ### Changed
 
 - **The `anvil` profile uses ACCESS project `bio260343`** for `store_dir` and
@@ -595,6 +601,7 @@ Baseline of the 2.x line. Core metagenomic pipeline, with decisions recorded in
 [2.2.3]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.2.2...2.2.3
 [2.2.2]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.2.1...2.2.2
 [2.2.1]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.2.0...2.2.1
+[2.5.0]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.4.4...2.5.0
 [2.4.0]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.3.2...2.4.0
 [2.3.2]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/2.3.1...2.3.2
 [2.3.1]: https://github.com/seandavi/curatedMetagenomicsNextflow/compare/793996b...2.3.1

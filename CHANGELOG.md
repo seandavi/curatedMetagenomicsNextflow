@@ -33,6 +33,14 @@ workflow revision the orchestrator dispatches — keep all three in lockstep.
   numbers the reads first, so a pair counts as two reads. **Every HUMAnN table
   changes, gene families included, for every bundle.** The read names BAQLaVa
   gets change too. MetaPhlAn is not affected.
+- **Reads come from SRA first, ENA second (#140, ADR-0021).** ENA was meant to
+  be first but was never used, because of a parsing bug. Measured from Alpine it
+  is about 25 times slower than SRA and drops connections, so it is now the
+  fallback for runs SRA can't deliver, such as those without a QUALITY column.
+  Runs that already worked are unaffected. `manifest.json` records each
+  accession's source as `read_source`, under `software_versions`.
+- **Large runs no longer fail at one hour.** Downloads resume after a drop and
+  stop only when stalled, instead of after a fixed 3,600 s.
 
 ## [2.4.4] - 2026-10-18
 

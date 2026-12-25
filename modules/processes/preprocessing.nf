@@ -45,48 +45,32 @@ process fasterq_dump {
     """
 
     echo "accessions: ${meta.accessions}" > sampleinfo.txt
-    # Read acquisition: ENA-first (published fastq), SRA fallback (curl .sra + fasterq-dump).
-    # ENA serves usable fastq even for runs whose SRA object lacks a QUALITY column
-    # (those make fasterq-dump exit 3); trying ENA first removes that whole failure class.
-    # Runs ENA does not serve (ingestion lag, submitted-only, controlled access) fall
-    # back to the original SRA path, so coverage is unchanged. See ADR-0014.
-    fetch_ena() {
-        acc=\$1
-        report=\$(curl -sf --max-time 60 "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=\${acc}&result=read_run&fields=fastq_ftp,fastq_md5") || return 1
-        row=\$(printf '%s\\n' "\$report" | tail -n +2 | head -n1)
-        urls=\$(printf '%s' "\$row" | cut -f1)
-        md5s=\$(printf '%s' "\$row" | cut -f2)
-        [ -z "\$urls" ] && return 1
-        i=1
-        for u in \$(printf '%s' "\$urls" | tr ';' ' '); do
-            fn=\$(basename "\$u")
-            echo "  ENA \$fn"
-            curl -sf --max-time 3600 -o "\$fn" "https://\$u" || return 1
-            m=\$(printf '%s' "\$md5s" | cut -d';' -f\$i)
-            if [ -n "\$m" ]; then
-                echo "\$m  \$fn" | md5sum -c - || return 1
-            fi
-            i=\$((i + 1))
-        done
-        return 0
-    }
-
+    # Read acquisition: SRA first (.sra from AWS Open Data + fasterq-dump), ENA's FASTQ for a run
+    # SRA can't deliver. Some SRA objects lack a QUALITY column and make fasterq-dump exit 3;
+    # ENA has FASTQ for those. See ADR-0021.
     fetch_sra() {
         acc=\$1
         echo "  SRA \$acc"
-        curl -sf --max-time 3600 -o \$acc.sra https://sra-pub-run-odp.s3.amazonaws.com/sra/\$acc/\$acc || return 1
-        fasterq-dump --threads ${task.cpus} --skip-technical --force --split-files \$acc.sra || return 1
-        # The .sra is dead once converted (#126).
+        curl_resume https://sra-pub-run-odp.s3.amazonaws.com/sra/\$acc/\$acc \$acc.sra &&
+            fasterq-dump --threads ${task.cpus} --skip-technical --force --split-files \$acc.sra && rc=0 || rc=1
+        # The .sra is dead once converted (#126); a failed dump must not leave partial reads.
         rm -f \$acc.sra
+        [ \$rc -eq 0 ] || rm -f \$acc.fastq \${acc}_*.fastq
+        return \$rc
     }
 
-    echo "starting read acquisition (ENA-first, SRA fallback)"
+    echo "starting read acquisition (SRA first, ENA fallback)"
+    read_source=
     for accession in ${meta.accessions.join(" ")}; do
         echo "acquiring \$accession"
-        if ! fetch_ena \$accession; then
-            echo "  ENA unavailable for \$accession; falling back to SRA"
-            fetch_sra \$accession || { echo "ERROR: ENA and SRA both failed for \$accession"; exit 3; }
+        source=SRA
+        if ! fetch_sra \$accession; then
+            echo "  SRA failed for \$accession; falling back to ENA"
+            fetch_ena \$accession || { echo "ERROR: SRA and ENA both failed for \$accession"; exit 3; }
+            source=ENA
         fi
+        echo "\$accession: \$source" | tee -a sampleinfo.txt
+        read_source="\${read_source:+\$read_source,}\$accession=\$source"
     done
 
     # ENA delivers *.fastq.gz; fasterq-dump delivers *.fastq. Unify to *.fastq.
@@ -108,6 +92,7 @@ process fasterq_dump {
     echo "collecting version info"
     cat <<-END_VERSIONS > versions.yml
     versions:
+        read_source: \$read_source
         awscli: \$(aws --version)
         fastqc: \$( echo \$(fastqc --version 2>&1 ) | sed 's/^.*FastQC //' )
         fasterq-dump: \$( echo \$(fasterq-dump --version 2>&1 ) | head -2 | tail -1 | awk '{print \$3}')

@@ -7,14 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version is the git tag, the `manifest.version` in `nextflow.config`, and the
 workflow revision the orchestrator dispatches — keep all three in lockstep.
 
-## [2.3.5] - Unreleased
+## [2.3.5] - 2026-12-25
 
 ### Changed
 
 - **`unitn` profile rewritten for UniTN HPC3 (#139).** PBS Pro on `cibioCPUQ`,
   with Nextflow running on a lab server outside the cluster. The old profile
-  pointed at a cluster that no longer exists. Profile-only: no process,
-  parameter or output changes, so results are identical to 2.3.4.
+  pointed at a cluster that no longer exists. No process
+  or parameter changes.
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
+  sample and nothing reads it; the decontaminated reads plus the recorded
+  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
+  uses it inside the run, so every other output is unchanged.
 
 ### Fixed
 

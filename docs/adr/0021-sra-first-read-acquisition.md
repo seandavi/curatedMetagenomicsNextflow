@@ -18,8 +18,10 @@ Before repairing it we measured both sources from an Alpine compute node on
 | ENA (`ftp.sra.ebi.ac.uk`, HTTPS) | 1.4 to 2.0 MB/s | 5 of 9 (one hit the test's 15 min limit, three were dropped) |
 | SRA (AWS Open Data) | 42 to 53 MB/s | 3 of 3 |
 
-Half of 200 recent `fasterq_dump` failures were not about quality at all: they
-stopped at our own one-hour limit on the `.sra` download, on files of 5 to 8 GB.
+Missing qualities are also no longer what we lose samples to. Of the 289 samples
+dropped at `fasterq_dump` in the 90 days before this decision, none has a
+`fasterq-dump` error in its log, which points to the download. Many stopped at
+our own one-hour limit on it, on files of 5 to 8 GB.
 
 ## Decision
 
@@ -41,7 +43,10 @@ under `software_versions`.
 
 - Nothing changes for runs that already worked: they came from SRA before too.
 - Samples that failed on a missing QUALITY column or the one-hour limit can be
-  retried.
+  retried. The fallback was tested on a run SRA doesn't have (ERR18261048), not
+  on one without qualities: we found none among recent failures.
+- The fallback can be slow, since ENA drops connections. Downloads resume, but a
+  large run may still fail and need the task's retry.
 - ENA's FASTQ for runs without qualities has synthetic scores, so quality
   trimming does nothing there. `read_source` identifies these samples.
 

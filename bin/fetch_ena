@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# fetch_ena <run accession>: download a run's FASTQ files from ENA into the current directory.
+#
+# All or nothing: files are downloaded and checked against ENA's md5s in a temporary folder, and moved
+# here only if every one is right. Any failure exits non-zero and leaves nothing behind. This is the
+# fallback for runs SRA can't deliver (ADR-0021, #140): ENA is slow from the US and drops connections.
+set -euo pipefail
+
+acc=$1
+tmp=ena_$acc.tmp
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp"
+
+# The reply's first column is always run_accession, whatever fields are asked for.
+report=$(curl -sSf --retry 3 --max-time 60 "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=$acc&result=read_run&fields=fastq_ftp,fastq_md5")
+IFS=$'\t' read -r run urls md5s <<< "$(sed -n 2p <<< "$report")"
+if [ "$run" != "$acc" ] || [ -z "$urls" ]; then
+    echo "  ENA has no FASTQ for $acc"
+    exit 1
+fi
+IFS=';' read -ra urls <<< "$urls"
+IFS=';' read -ra md5s <<< "$md5s"
+[ "${#urls[@]}" -eq "${#md5s[@]}" ]
+
+for i in "${!urls[@]}"; do
+    f=$tmp/$(basename "${urls[$i]}")
+    echo "  ENA ${f##*/}"
+    curl_resume "https://${urls[$i]}" "$f"
+    md5sum -c - <<< "${md5s[$i]}  $f"
+done
+mv "$tmp"/*.fastq.gz .

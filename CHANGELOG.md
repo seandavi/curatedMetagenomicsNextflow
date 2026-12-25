@@ -17,10 +17,11 @@ profiles, resources, which files are published) bumps Z.
 
 ### Changed
 
-- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
-  sample and nothing reads it; the decontaminated reads plus the recorded
-  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
-  uses it inside the run, so every other output is unchanged.
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.28 GB per
+  sample. No other reads are published, so getting it back means downloading
+  the runs again, repeating host removal, and subsampling with the recorded
+  `rarefy_reads` and `rarefy_seed`. The rarefied branch still uses the file
+  inside the run, so every other output is unchanged.
 
 ## [2.5.0] - 2026-12-25
 

@@ -608,8 +608,7 @@ nextflow_pipeline {
         }
     }
 
-    // The reads can be regenerated from the KneadData reads and the recorded
-    // depth and seed, so only the task's own files are published (#147).
+    // Only the task's own files are published, not the reads (#147).
     test("Rarefied reads feed the rarefied branch but are not published") {
 
         when {

@@ -1,6 +1,6 @@
 # 0014. Acquire reads ENA-first with SRA fallback
 
-- **Status:** Accepted
+- **Status:** Superseded by [0021](0021-sra-first-read-acquisition.md)
 - **Date:** 2026-07-03
 - **Deciders:** Sean Davis
 

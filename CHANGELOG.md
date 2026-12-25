@@ -13,8 +13,12 @@ workflow revision the orchestrator dispatches — keep all three in lockstep.
 
 - **`unitn` profile rewritten for UniTN HPC3 (#139).** PBS Pro on `cibioCPUQ`,
   with Nextflow running on a lab server outside the cluster. The old profile
-  pointed at a cluster that no longer exists. Profile-only: no process,
-  parameter or output changes, so results are identical to 2.3.4.
+  pointed at a cluster that no longer exists. No process
+  or parameter changes.
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
+  sample and nothing reads it; the decontaminated reads plus the recorded
+  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
+  uses it inside the run, so every other output is unchanged.
 
 ## [2.3.4] - 2026-11-05
 

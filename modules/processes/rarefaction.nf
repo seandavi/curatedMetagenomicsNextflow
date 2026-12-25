@@ -8,7 +8,7 @@
 process rarefy_fastq {
     label 'qc'
 
-    publishDir "${params.publish_dir ?: "${params.publish_base_dir}/${workflow.manifest.name}/${workflow.manifest.version}"}/${meta.sample}/rarefied_data/rarefaction", pattern: "{rarefied.fastq,.command*}", mode: "${params.publish_mode}"
+    publishDir "${params.publish_dir ?: "${params.publish_base_dir}/${workflow.manifest.name}/${workflow.manifest.version}"}/${meta.sample}/rarefied_data/rarefaction", pattern: ".command*", mode: "${params.publish_mode}"
 
     tag "${meta.sample}"
 

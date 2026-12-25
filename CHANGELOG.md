@@ -22,6 +22,10 @@ MetaPhlAn results are unchanged.
   (nextflow_telemetry#552). Released versions keep the old path. Runs
   dispatched by nf-client are unaffected, because its submit template sets
   both; a direct `-profile anvil` run of a release must override both.
+- **`rarefied.fastq` is no longer published (#147).** It took about 0.12 GB per
+  sample and nothing reads it; the decontaminated reads plus the recorded
+  `rarefy_reads` and `rarefy_seed` regenerate it. The rarefied branch still
+  uses it inside the run, so every other output is unchanged.
 
 ### Fixed
 

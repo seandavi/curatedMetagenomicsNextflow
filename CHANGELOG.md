@@ -27,6 +27,12 @@ workflow revision the orchestrator dispatches — keep all three in lockstep.
   staged database, and fails before the search if the path is any other.
   **Every reaction and pathway table from these bundles changes**; gene
   families and `humann3.9` don't. The full mapping needs more time and memory.
+- **HUMAnN counts both mates of a pair (#142).** They reached HUMAnN with the
+  same read name, and HUMAnN identifies reads by name, so two mates shared the
+  weight of one read and a translated hit for one hid the other. `humann` now
+  numbers the reads first, so a pair counts as two reads. **Every HUMAnN table
+  changes, gene families included, for every bundle.** The read names BAQLaVa
+  gets change too. MetaPhlAn is not affected.
 
 ## [2.4.4] - 2026-10-18
 

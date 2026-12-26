@@ -13,6 +13,8 @@ profiles, resources, which files are published) bumps Z.
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-26
+
 ### Fixed
 
 - **An incomplete SRA copy of a run is no longer accepted (#158).** Some hold one

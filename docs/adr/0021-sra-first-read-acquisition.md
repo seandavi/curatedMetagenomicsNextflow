@@ -34,6 +34,11 @@ We acquire each run from **SRA first** and use **ENA only when SRA's download or
 on total time, only a stall check (`bin/curl_resume`). ENA files are kept only if
 all of them match ENA's md5s (`bin/fetch_ena`).
 
+*Added 2026-12-26 (#158):* SRA's copy can also be incomplete without failing. If it
+has under 90% of the bases ENA lists for the run, we discard it and use ENA. If
+ENA has no count or can't be reached, we keep SRA's reads and record the source
+as `SRA-unchecked`.
+
 The source of each accession is recorded as `read_source` in `manifest.json`
 under `software_versions`.
 

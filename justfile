@@ -45,6 +45,7 @@ test-config-all:
 test-bin:
     bash tests/bowtie2_oom_to_137.test.sh
     bash tests/fetch_ena.test.sh
+    bash tests/check_sra_bases.test.sh
 
 [group('test')]
 test-stub:

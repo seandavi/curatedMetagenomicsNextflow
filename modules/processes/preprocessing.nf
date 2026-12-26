@@ -47,7 +47,8 @@ process fasterq_dump {
     echo "accessions: ${meta.accessions}" > sampleinfo.txt
     # Read acquisition: SRA first (.sra from AWS Open Data + fasterq-dump), ENA's FASTQ for a run
     # SRA can't deliver. Some SRA objects lack a QUALITY column and make fasterq-dump exit 3;
-    # ENA has FASTQ for those. See ADR-0021.
+    # ENA has FASTQ for those. See ADR-0021. Others are incomplete, which only shows against ENA's
+    # base count (#158); those come from ENA too.
     fetch_sra() {
         acc=\$1
         echo "  SRA \$acc"
@@ -67,6 +68,13 @@ process fasterq_dump {
         if ! fetch_sra \$accession; then
             echo "  SRA failed for \$accession; falling back to ENA"
             fetch_ena \$accession || { echo "ERROR: SRA and ENA both failed for \$accession"; exit 3; }
+            source=ENA
+        elif check=\$(check_sra_bases \$accession); then
+            [ "\$check" = checked ] || source=SRA-unchecked
+        else
+            echo "  SRA's copy of \$accession is incomplete; using ENA"
+            rm -f \$accession.fastq \${accession}_*.fastq
+            fetch_ena \$accession || { echo "ERROR: SRA is incomplete and ENA failed for \$accession"; exit 3; }
             source=ENA
         fi
         echo "\$accession: \$source" | tee -a sampleinfo.txt

@@ -54,6 +54,7 @@ jobs:
         run: |
           bash tests/bowtie2_oom_to_137.test.sh
           bash tests/fetch_ena.test.sh
+          bash tests/check_sra_bases.test.sh
 
       # The process scripts still target the v1 script grammar, so the stub run
       # pins NXF_SYNTAX_PARSER=v1 (see justfile). Migrating the modules to the

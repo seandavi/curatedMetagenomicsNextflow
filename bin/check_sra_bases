@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# check_sra_bases <run accession>: is SRA's copy of a run complete? Reads the run's *.fastq here.
+#
+# SRA's copy can hold one mate of a pair, or half the pairs, and fasterq-dump still succeeds (#158), so
+# compare with ENA's base count. Bases, not reads: ENA's read_count can be spots or reads.
+# Exits 1 if under 90% of the bases are here. Otherwise prints "checked", or "unchecked" if ENA gives
+# no count or can't be reached: a sample shouldn't fail because ENA is down.
+set -euo pipefail
+shopt -s nullglob
+
+acc=$1
+report=$(curl -sSf --retry 3 --max-time 60 "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=$acc&result=read_run&fields=base_count") || report=
+IFS=$'\t' read -r run want <<< "$(sed -n 2p <<< "$report")"
+if [ "$run" != "$acc" ] || ! [[ $want =~ ^[1-9][0-9]*$ ]]; then
+    echo unchecked
+    exit 0
+fi
+files=("${acc}"_*.fastq)
+[ ! -e "$acc.fastq" ] || files+=("$acc.fastq")
+got=$(cat /dev/null "${files[@]}" | awk 'NR % 4 == 2 { n += length($0) } END { printf "%.0f", n }')
+echo "  $acc: SRA gave $got of the $want bases ENA lists" >&2
+[ $((got * 10)) -ge $((want * 9)) ] || exit 1
+echo checked

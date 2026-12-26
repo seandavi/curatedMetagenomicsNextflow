@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version is the git tag, the `manifest.version` in `nextflow.config`, and the
 workflow revision the orchestrator dispatches — keep all three in lockstep.
 
+## [2.3.6] - 2026-12-26
+
+### Fixed
+
+- **An incomplete SRA copy of a run is no longer accepted (#158).** Some hold one
+  mate of each pair, or half the pairs, and `fasterq-dump` succeeds anyway: 502
+  samples were profiled on about half their reads. Reads from SRA are now
+  compared with ENA's base count, and a run with under 90% of it is downloaded
+  from ENA instead. If ENA has no count, SRA's reads are used and `read_source`
+  says `SRA-unchecked`. Results change only for samples with such a run.
+
 ## [2.3.5] - 2026-12-25
 
 ### Changed

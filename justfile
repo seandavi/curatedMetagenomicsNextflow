@@ -7,8 +7,10 @@ nf_test := "./tools/bin/nf-test"
 test:
     @just --list --unsorted
 
-# What .github/workflows/ci.yml runs. CI installs the latest Nextflow; 25.10 fails the image-pin step
-# because `config -flat` does not flatten params.metaphlan_profiles there.
+# CI installs the latest Nextflow; 25.10 fails the image-pin step because `config -flat` does not
+# flatten params.metaphlan_profiles there.
+#
+# What .github/workflows/ci.yml runs
 [group('test')]
 check:
     for profile in local anvil alpine google unitn gcs dev rollback; do \

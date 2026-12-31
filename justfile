@@ -7,6 +7,25 @@ nf_test := "./tools/bin/nf-test"
 test:
     @just --list --unsorted
 
+# CI installs the latest Nextflow; 25.10 fails the image-pin step because `config -flat` does not
+# flatten params.metaphlan_profiles there.
+#
+# What .github/workflows/ci.yml runs
+[group('test')]
+check:
+    for profile in local anvil alpine google unitn gcs dev rollback; do \
+      echo "==> $profile"; \
+      nextflow config -profile "$profile" >/dev/null; \
+    done
+    # ADR-0018: the default MetaPhlAn profile's container and process.container must stay equal
+    flat=$(nextflow config -flat); \
+      base=$(grep '^process.container = ' <<<"$flat" | cut -d' ' -f3-); \
+      profile=$(nextflow config -value params.metaphlan_profile); \
+      mpa=$(grep -F "params.metaphlan_profiles.'$profile'.container = " <<<"$flat" | cut -d' ' -f3-); \
+      echo "process.container=$base $profile.container=$mpa"; \
+      test -n "$base" && test "$base" = "$mpa"
+    just test-bin test-stub
+
 [group('test')]
 test-bootstrap:
     mkdir -p tools/bin

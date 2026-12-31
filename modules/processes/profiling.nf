@@ -37,11 +37,14 @@ process kneaddata {
 
     script:
     """
+    # Test of adapter clipping (lwaldron/humann-accel#45): TruSeq (read 1, read 2) and Nextera.
+    # The reads are unpaired here, so only simple clipping applies; a score of 7 is about 12 bases.
+    printf '>TruSeq_R1\\nAGATCGGAAGAGCACACGTCTGAACTCCAGTCA\\n>TruSeq_R2\\nAGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT\\n>Nextera\\nCTGTCTCTTATACACATCT\\n' > adapters.fa
     kneaddata --unpaired ${fastq} \
         --reference-db ${params.organism_database} \
         --output kneaddata_output  \
         --trimmomatic /installed/Trimmomatic-0.39 \
-        --trimmomatic-options 'SLIDINGWINDOW:4:20 MINLEN:30' \
+        --trimmomatic-options "ILLUMINACLIP:\$PWD/adapters.fa:2:30:7 SLIDINGWINDOW:4:20 MINLEN:30" \
         --bypass-trf \
 	--bowtie2-options='--very-fast' \
 	-t ${task.cpus} -p ${task.cpus}

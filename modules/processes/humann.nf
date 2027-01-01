@@ -169,6 +169,7 @@ process humann {
     script:
     def bundle = params.humann_bundles[params.humann_bundle]
     def utility_db = bundle.humann_utility_db_option ? "${bundle.humann_utility_db_option} ${utility_mapping_db}" : ''
+    def diamond = bundle.humann_diamond_options ? "--diamond-options '${bundle.humann_diamond_options}'" : ''
     def use_utility_db = bundle.humann_utility_db_option ? """
     # Point HUMAnN's config at the staged utility database (see the header), and
     # stop before the search if its gene-to-reaction file is any other.
@@ -191,6 +192,7 @@ process humann {
         --taxonomic-profile ${taxonomic_profile} \\
         --protein-database ${uniref_db} \\
         ${utility_db} \\
+        ${diamond} \\
         --threads ${task.cpus}
 
     # With no species selected from the taxonomic profile HUMAnN skips the

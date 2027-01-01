@@ -13,6 +13,21 @@ profiles, resources, which files are published) bumps Z.
 
 ## [Unreleased]
 
+Next version: 2.6.0. Don't mix its results with 2.5.x or earlier.
+
+### Changed
+
+- **Adapters are clipped (ADR-0022).** KneadData's Trimmomatic step removes TruSeq
+  and Nextera sequence. Every output can change for samples that have adapter; in
+  tests, samples without it hardly changed.
+- **HUMAnN 4.0.0a2 runs DIAMOND with `--sensitive --shapes 8 -c 1` (ADR-0022),**
+  which is faster. Gene families, reactions and pathways change slightly. Deep
+  samples can need more than the 48 GB of the first attempt and are retried with more.
+- **The `humann4.0.0a2` image is patched** (`docker/humann4a-baqlava/patches`): less
+  time and memory for reactions and pathways, the coverage filter and
+  `bowtie2-build`. Only the last digits of `UNMAPPED` and `UNINTEGRATED` change.
+  New tag `4.0.0a2-1.2.0-p1`; the old one stays for released versions.
+
 ## [2.5.2] - 2026-12-26
 
 ### Fixed

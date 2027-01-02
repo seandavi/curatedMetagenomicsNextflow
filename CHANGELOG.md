@@ -25,8 +25,15 @@ Next version: 2.6.0. Don't mix its results with 2.5.x or earlier.
   samples can need more than the 48 GB of the first attempt and are retried with more.
 - **The `humann4.0.0a2` image is patched** (`docker/humann4a-baqlava/patches`): less
   time and memory for reactions and pathways, the coverage filter and
-  `bowtie2-build`. Only the last digits of `UNMAPPED` and `UNINTEGRATED` change.
+  `bowtie2-build`. Only the last digits of `UNMAPPED` and `UNINTEGRATED` change in
+  HUMAnN's own tables; values in the `_cpm` and `_relab` tables can round differently.
   New tag `4.0.0a2-1.2.0-p1`; the old one stays for released versions.
+
+### Fixed
+
+- **HUMAnN is retried with more memory when DIAMOND or Bowtie2 is killed for it.**
+  HUMAnN exits 1 then, which got three attempts and was not counted as out of
+  memory; the task now exits 137 and gets five.
 
 ## [2.5.2] - 2026-12-26
 

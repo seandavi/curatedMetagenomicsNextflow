@@ -43,8 +43,9 @@ moved by less than 0.0003.
 
 - MetaPhlAn profiles made before this version are from unclipped reads. Comparing
   them with new ones is only safe for samples without adapter.
-- `-c 1` needs more memory. Most samples fit in 48 GB; the rest are retried with 96
-  and then 144 GB.
+- `-c 1` needs more memory. Most samples fit in 48 GB; the rest are retried with
+  48 GB more each time, up to the site's cap: 220 GB on Alpine and Anvil, 120 GB on
+  Bridges-2. The deepest cMD sample needed 102 GiB with HUMAnN unpatched.
 - Poly-G tails, from two-color sequencers, are still not trimmed.
 
 ## References

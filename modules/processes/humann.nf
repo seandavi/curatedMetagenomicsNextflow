@@ -193,7 +193,13 @@ process humann {
         --protein-database ${uniref_db} \\
         ${utility_db} \\
         ${diamond} \\
-        --threads ${task.cpus}
+        --threads ${task.cpus} || {
+        # HUMAnN exits 1 when DIAMOND or Bowtie2 is killed for memory. Exit 137
+        # instead, so that the retries with more memory in base.config apply.
+        status=\$?
+        if grep -rqE --include='*.log' 'died with (<Signals.SIGKILL|signal 9)' .; then exit 137; fi
+        exit \$status
+    }
 
     # With no species selected from the taxonomic profile HUMAnN skips the
     # nucleotide search and writes no unaligned file; nothing was depleted, so

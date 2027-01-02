@@ -25,7 +25,13 @@
 # 2.1). Databases are not baked in; the pipeline downloads them with
 # `baqlava_database` into store_dir.
 #
-# Published to ghcr.io/seandavi/humann-baqlava:4.0.0a2-1.2.0 by
+# patches/ makes HUMAnN faster and leaner without changing its results, except
+# for the last digits of UNMAPPED and UNINTEGRATED in the pathway table. Each
+# script says what it does, and stops the build if the text it edits isn't there.
+# Raise the -pN suffix of the tag when they change: released pipeline versions
+# keep using the old tag.
+#
+# Published to ghcr.io/seandavi/humann-baqlava:4.0.0a2-1.2.0-p1 by
 # .github/workflows/humann4a-baqlava-image.yml.
 FROM ghcr.io/seandavi/humann:4.0.0a1
 
@@ -40,6 +46,10 @@ RUN micromamba install -y -n base -c conda-forge -c bioconda \
 ARG MAMBA_DOCKERFILE_ACTIVATE=1
 RUN pip install --no-cache-dir --no-deps --no-binary humann humann==4.0.0a2 packaging \
     && humann --version | grep -q 'alpha.2'
+COPY --chmod=755 patches /opt/humann-patches
+RUN pkg="$(python -c 'import humann, os; print(os.path.dirname(humann.__file__))')" \
+    && for p in /opt/humann-patches/patch_*.py; do python "$p" "$pkg" || exit 1; done \
+    && python /opt/humann-patches/test_coverage.py
 ARG BAQLAVA_COMMIT=9a458b1c3f88153be56f167cb85ebe828f15f6ba
 RUN cd /tmp \
     && python -c "import urllib.request as u; u.urlretrieve('https://github.com/biobakery/baqlava/archive/${BAQLAVA_COMMIT}.tar.gz', 'baqlava.tar.gz')" \

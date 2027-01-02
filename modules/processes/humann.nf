@@ -169,6 +169,7 @@ process humann {
     script:
     def bundle = params.humann_bundles[params.humann_bundle]
     def utility_db = bundle.humann_utility_db_option ? "${bundle.humann_utility_db_option} ${utility_mapping_db}" : ''
+    def diamond = bundle.humann_diamond_options ? "--diamond-options '${bundle.humann_diamond_options}'" : ''
     def use_utility_db = bundle.humann_utility_db_option ? """
     # Point HUMAnN's config at the staged utility database (see the header), and
     # stop before the search if its gene-to-reaction file is any other.
@@ -191,7 +192,14 @@ process humann {
         --taxonomic-profile ${taxonomic_profile} \\
         --protein-database ${uniref_db} \\
         ${utility_db} \\
-        --threads ${task.cpus}
+        ${diamond} \\
+        --threads ${task.cpus} || {
+        # HUMAnN exits 1 when DIAMOND or Bowtie2 is killed for memory. Exit 137
+        # instead, so that the retries with more memory in base.config apply.
+        status=\$?
+        if grep -rqE --include='*.log' 'died with (<Signals.SIGKILL|signal 9)' .; then exit 137; fi
+        exit \$status
+    }
 
     # With no species selected from the taxonomic profile HUMAnN skips the
     # nucleotide search and writes no unaligned file; nothing was depleted, so

@@ -69,3 +69,4 @@ other. This preserves the historical record rather than rewriting it.
 | [0019](0019-base-image-on-ghcr.md) | Build the base image in GitHub Actions, publish to GHCR, drop HUMAnN from it | Accepted (amends [0001](0001-container-strategy.md), [0017](0017-self-built-images-on-ghcr.md)) |
 | [0020](0020-baqlava-on-humann-unaligned-reads.md) | BAQLaVa profiles the reads the bundle's HUMAnN left unaligned | Accepted |
 | [0021](0021-sra-first-read-acquisition.md) | Acquire reads SRA-first with ENA fallback | Accepted (supersedes [0014](0014-ena-first-read-acquisition.md)) |
+| [0022](0022-clip-adapters-and-faster-humann.md) | Clip adapters, and run HUMAnN 4 with faster DIAMOND options and a patched image | Proposed |
